@@ -31,6 +31,8 @@ T = {
     "experience": ("Experience", "Experiencia"),
     "current": ("Current", "Actual"),
     "projects": ("Projects", "Proyectos"),
+    "visit": ("Visit", "Visitar"),
+    "ecosystem": ("motorsport ecosystem", "ecosistema para deportes de motor"),
     "projects_title": ("Selected Projects", "Proyectos destacados"),
     "services": ("RedondoLab services", "Servicios de RedondoLab"),
     "services_note": ("Independent work, separate from my employment.", "Trabajo independiente, aparte de mi empleo."),
@@ -88,20 +90,38 @@ EXPERIENCE = [
         ("Internship: maintenance and new features using Oracle Forms.", "Pasantía: mantenimiento y nuevas funciones con Oracle Forms.")]),
 ]
 
-# Sin enlaces: agregar uno solo cuando exista una URL real.
+ECOSYSTEM_URL = "https://overlapstream.com/es"
+ECOSYSTEM_TEXT = ("A family of projects for motorsport that cover the race broadcast, the pit wall, and each driver's setup log.",
+                  "Una familia de proyectos para los deportes de motor: la transmisión de la carrera, el muro de boxes y la bitácora de puesta a punto de cada piloto.")
+ECOSYSTEM = [
+    ("Overlap", ("Live", "En línea"),
+     ("Broadcast graphics for OBS: live timing tower, results board, and social media posts.",
+      "Gráficos de transmisión para OBS: torre de tiempos en vivo, tablero de resultados y publicaciones para redes."),
+     ["Next.js", "React", "PostgreSQL"]),
+    ("Pitwall", ("In development", "En desarrollo"),
+     ("Live trackside timing from MyLaps Orbits (RMonitor), shown in the browser, with track weather from our own hardware (to be developed).",
+      "Cronometraje en vivo en pista desde MyLaps Orbits (RMonitor), visible en el navegador, con clima desde hardware propio (por desarrollar)."),
+     ["Go", "React", "RMonitor"]),
+    ("Bitácora", ("Coming soon", "Próximamente"),
+     ("A setup logbook for drivers and teams.",
+      "Bitácora de puesta a punto para pilotos y equipos."),
+     []),
+]
+
+# El último campo es la URL real, o None.
 PROJECTS = [
-    ("Motorsport Pitwall", ("In development", "En desarrollo"),
-     ("A motorsport timing and analysis platform designed to ingest local Orbits/RMonitor timing feeds, process race events, and help teams understand lap times, consistency, and driver performance.",
-      "Plataforma de cronometraje y análisis deportivo diseñada para consumir datos locales de Orbits/RMonitor, procesar eventos de carrera y ayudar a equipos a analizar tiempos de vuelta, consistencia y rendimiento de pilotos."),
-     ["Real-time systems", "Event-driven architecture", "Motorsport"]),
-    ("Karting Costa Rica", ("Personal project", "Proyecto personal"),
-     ("A web platform for karting championships, results, event registration, driver statistics, and rankings.",
-      "Plataforma web para campeonatos de kartismo, resultados, inscripciones, estadísticas y clasificaciones de pilotos."),
-     ["Next.js", "TypeScript", "Strapi"]),
+    ("ACEK · Resultados de karting", ("Live", "En línea"),
+     ("National karting championship site with results by round, standings, driver and team profiles, news, and event pre-registration.",
+      "Sitio del campeonato nacional de kartismo: resultados por fecha, posiciones, fichas de pilotos y equipos, noticias y preinscripción a eventos."),
+     ["Next.js", "TypeScript"], "https://resultados.acekcr.com/"),
+    ("Reservas FIK Lindora", ("Live", "En línea"),
+     ("Online booking for an indoor karting track: find the driver, choose karts, and pick heat times.",
+      "Sistema de reservaciones para una pista de karting: identificar al piloto, elegir karts y escoger horarios."),
+     ["Next.js", "NestJS", "PostgreSQL"], "https://reserva.fik.cr/"),
     ("AI Race Engineer", ("Experimental", "Experimental"),
      ("An exploratory voice-assistant project for sim racing, focused on telemetry, driver communication, and AI-powered interactions.",
       "Proyecto experimental de asistencia por voz para sim racing, enfocado en telemetría, comunicación con el piloto e interacciones mediante inteligencia artificial."),
-     ["Go", "OpenAI", "Voice AI"]),
+     ["Go", "OpenAI", "Voice AI"], None),
 ]
 
 SERVICES = [
@@ -175,8 +195,14 @@ def home(lang):
         badge = f' <span class="badge">{t["current"]}</span>' if n == 0 else ""
         jobs += (f'<li><p class="date">{dates[i]}</p><div><h3>{company}{badge}</h3><p class="roles">{roles}</p><ul>'
                  + "".join(f"<li>{b[i]}</li>" for b in bullets) + "</ul></div></li>")
-    projects = "".join(f'<article class="card"><p class="status">{status[i]}</p><h3>{name}</h3><p>{text[i]}</p>{tags(stack)}</article>'
-                       for name, status, text, stack in PROJECTS)
+    projects = ""
+    for name, status, text, stack, url in PROJECTS:
+        link = f'<p><a href="{url}">{t["visit"]} {name} →</a></p>' if url else ""
+        projects += f'<article class="card"><p class="status">{status[i]}</p><h3>{name}</h3><p>{text[i]}</p>{tags(stack)}{link}</article>'
+    modules = "".join(f'<article class="module"><p class="status">{status[i]}</p><h4>{name}</h4><p>{text[i]}</p>{tags(stack) if stack else ""}</article>'
+                      for name, status, text, stack in ECOSYSTEM)
+    ecosystem = (f'<div class="ecosystem"><h3>Overlap · {t["ecosystem"]}</h3><p>{ECOSYSTEM_TEXT[i]}</p>'
+                 f'<div class="modules">{modules}</div><a class="button" href="{ECOSYSTEM_URL}">{t["visit"]} overlapstream.com →</a></div>')
     services = "".join(f'<article class="card"><h3>{name[i]}</h3><p>{text[i]}</p></article>' for name, text in SERVICES)
     facts = "".join(f"<div><dt>{FACT[i]}</dt><dd>{value[i]}</dd></div>" for FACT, value in FACTS)
     main = f"""<header class="hero">
@@ -197,7 +223,7 @@ def home(lang):
 <section id="about"><h2>{t['about']}</h2><div class="about"><p class="prose">{t['about_text']}</p><div><h3>{t['education']}</h3><ul class="education">{education}</ul></div></div></section>
 <section id="expertise"><h2>{t['expertise']}</h2><div class="cards">{expertise}</div></section>
 <section id="experience"><h2>{t['experience']}</h2><ol class="timeline">{jobs}</ol></section>
-<section id="projects"><h2>{t['projects_title']}</h2><div class="cards">{projects}</div></section>
+<section id="projects"><h2>{t['projects_title']}</h2>{ecosystem}<div class="cards">{projects}</div></section>
 <section id="services" class="secondary"><h2>{t['services']}</h2><p>{t['services_note']}</p><div class="cards">{services}</div></section>
 <section id="contact"><h2>{t['contact']}</h2><p>{t['contact_text']}</p>
 <a class="button solid" href="mailto:{EMAIL}">{EMAIL}</a><a class="button" href="{LINKEDIN}">LinkedIn</a><a class="button" href="{GITHUB}">GitHub</a></section>"""
